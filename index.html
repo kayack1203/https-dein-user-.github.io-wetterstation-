@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Wetterstation Bad Godesberg</title>
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Helvetica,Arial,sans-serif;}
+.wrap{padding:10px;max-width:1024px;margin:0 auto;}
+.head{display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;-webkit-box-align:center;align-items:center;margin-bottom:10px;}
+.head h1{font-size:20px;margin:0;}
+.head .sub{font-size:12px;color:#8b949e;margin-top:2px;}
+.meta{font-size:12px;color:#8b949e;text-align:right;}
+.clock{font-size:22px;color:#e6edf3;}
+.err{display:none;background:#3d1d1d;color:#ffb4b0;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px;}
+.hero{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;background:#161b22;border-radius:12px;padding:14px;margin-bottom:10px;}
+.hero .icon{font-size:64px;line-height:1;margin-right:14px;}
+.hero .temp{font-size:64px;font-weight:300;line-height:1;}
+.hero .desc{font-size:15px;color:#8b949e;margin-top:4px;}
+.hero .right{margin-left:auto;text-align:right;font-size:13px;color:#8b949e;line-height:1.7;}
+.card{background:#161b22;border-radius:10px;padding:12px;margin-bottom:10px;}
+.ct{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8b949e;margin-bottom:8px;}
+.bars{display:-webkit-box;display:flex;}
+.b{-webkit-box-flex:1;flex:1;text-align:center;font-size:11px;color:#8b949e;margin:0 1px;}
+.pv{color:#58a6ff;margin-bottom:3px;}
+.track{position:relative;height:70px;background:#0d1117;border-radius:4px;overflow:hidden;}
+.fill{position:absolute;left:0;right:0;bottom:0;background:#1f6feb;}
+.bl{margin-top:4px;}
+.tt{color:#e6edf3;}
+.grid{margin:0 -5px;display:-webkit-box;display:flex;-webkit-box-lines:multiple;flex-wrap:wrap;}
+.tile{width:50%;padding:5px;}
+.tile .in{background:#161b22;border-radius:10px;padding:12px;height:100%;}
+.tl{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8b949e;}
+.tv{font-size:28px;font-weight:600;margin-top:4px;}
+.ts{font-size:12px;color:#8b949e;margin-top:3px;}
+.pr{display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;font-size:14px;padding:3px 0;}
+.pr b{font-weight:600;}
+.dr{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:7px 0;border-top:1px solid #21262d;font-size:15px;}
+.dr:first-child{border-top:none;}
+.dn{width:70px;font-weight:600;}
+.di{width:44px;font-size:22px;}
+.dt{-webkit-box-flex:1;flex:1;color:#8b949e;font-size:13px;}
+.dtemp{width:90px;text-align:right;}
+.mn{color:#8b949e;}
+.dp{width:70px;text-align:right;color:#58a6ff;font-size:13px;}
+.links{font-size:12px;color:#8b949e;text-align:center;padding:6px 0 14px;line-height:1.6;}
+.links a{color:#58a6ff;}
+@media (min-width:700px){ .tile{width:33.33%;} }
+@media (min-width:900px){ .tile{width:25%;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div>
+      <h1>Bad Godesberg</h1>
+      <div class="sub">Wetterstation &middot; Dashboard</div>
+    </div>
+    <div class="meta">
+      <div class="clock" id="clock">--:--</div>
+      <div id="upd">Lade&hellip;</div>
+    </div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <div class="hero">
+    <div class="icon" id="icon">&middot;</div>
+    <div>
+      <div class="temp" id="temp">&ndash;</div>
+      <div class="desc" id="desc">lädt&hellip;</div>
+    </div>
+    <div class="right">
+      <div id="feels">&ndash;</div>
+      <div id="minmax">&ndash;</div>
+      <div id="sun">&ndash;</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">Regen und Temperatur &middot; nächste 12 Stunden</div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="grid">
+    <div class="tile"><div class="in">
+      <div class="tl">Regenwahrscheinlichkeit</div>
+      <div class="tv" id="rain">&ndash;</div>
+      <div class="ts" id="rainS">&ndash;</div>
+      <div class="ts" id="rainMm">&ndash;</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Wind</div>
+      <div class="tv" id="wind">&ndash;</div>
+      <div class="ts" id="windS">&ndash;</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Luftfeuchte</div>
+      <div class="tv" id="hum">&ndash;</div>
+      <div class="ts" id="humS">&ndash;</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Luftdruck</div>
+      <div class="tv" id="press">&ndash;</div>
+      <div class="ts">auf Meereshöhe</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Luftqualität</div>
+      <div class="tv" id="aqi">&ndash;</div>
+      <div class="ts" id="aqiS">&ndash;</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">UV-Index</div>
+      <div class="tv" id="uv">&ndash;</div>
+      <div class="ts" id="uvS">&ndash;</div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Schadstoffe</div>
+      <div class="pr"><span>PM2.5</span><b id="pm25">&ndash;</b></div>
+      <div class="pr"><span>PM10</span><b id="pm10">&ndash;</b></div>
+      <div class="pr"><span>Ozon</span><b id="o3">&ndash;</b></div>
+      <div class="pr"><span>NO&#8322;</span><b id="no2">&ndash;</b></div>
+    </div></div>
+
+    <div class="tile"><div class="in">
+      <div class="tl">Bewölkung</div>
+      <div class="tv" id="cloud">&ndash;</div>
+      <div class="ts">aktuell</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">7-Tage-Vorhersage</div>
+    <div id="daily"></div>
+  </div>
+
+  <div class="links">
+    Daten: Open-Meteo (DWD-/ICON-Modelle, Luftqualität CAMS)<br>
+    <a href="https://www.windy.com/50.687/7.163" target="_blank">Windy-Karte</a> &middot;
+    <a href="https://www.wetter.com/" target="_blank">wetter.com</a>
+  </div>
+
+</div>
+
+<script>
+var LAT = 50.6867, LON = 7.163;
+var FC_URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+  '&timezone=Europe%2FBerlin&forecast_days=7' +
+  '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cloud_cover,is_day' +
+  '&hourly=temperature_2m,precipitation_probability,precipitation' +
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset';
+var AQ_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + LAT + '&longitude=' + LON +
+  '&timezone=Europe%2FBerlin&current=european_aqi,us_aqi,pm10,pm2_5,ozone,nitrogen_dioxide,uv_index';
+
+var DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+var WIND_DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+
+function $(id) { return document.getElementById(id); }
+function txt(id, t) { $(id).textContent = t; }
+function fmtN(v) { return (v === null || v === undefined) ? '–' : String(Math.round(v)); }
+function pad(n) { return n < 10 ? '0' + n : String(n); }
+function hhmm() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function hm(s) { return s ? s.substring(11, 16) : '–'; }
+function dayName(s) { var p = s.split('-'); return DAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]; }
+function dirName(d) { return WIND_DIRS[Math.round(d / 45) % 8]; }
+
+function getJSON(url, cb) {
+  var x = new XMLHttpRequest();
+  x.open('GET', url, true);
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 200) {
+      try { cb(null, JSON.parse(x.responseText)); } catch (e) { cb(e); }
+    } else {
+      cb(new Error('HTTP ' + x.status));
+    }
+  };
+  x.send(null);
+}
+
+function findIdx(times, cur) {
+  var key = cur.substring(0, 13);
+  for (var i = 0; i < times.length; i++) {
+    if (times[i].substring(0, 13) === key) return i;
+  }
+  return 0;
+}
+
+function wmo(code, isDay) {
+  var m = {
+    0: ['☀️', 'Klar'], 1: ['🌤️', 'Überwiegend klar'],
+    2: ['⛅', 'Teils bewölkt'], 3: ['☁️', 'Bedeckt'],
+    45: ['🌫️', 'Nebel'], 48: ['🌫️', 'Reifnebel'],
+    51: ['🌦️', 'Leichter Nieselregen'], 53: ['🌦️', 'Nieselregen'],
+    55: ['🌧️', 'Starker Nieselregen'], 56: ['🌧️', 'Gefr. Nieselregen'],
+    57: ['🌧️', 'Gefr. Nieselregen'], 61: ['🌦️', 'Leichter Regen'],
+    63: ['🌧️', 'Regen'], 65: ['🌧️', 'Starker Regen'],
+    66: ['🌧️', 'Gefr. Regen'], 67: ['🌧️', 'Gefr. Regen'],
+    71: ['🌨️', 'Leichter Schnee'], 73: ['🌨️', 'Schnee'],
+    75: ['❄️', 'Starker Schnee'], 77: ['❄️', 'Schneegriesel'],
+    80: ['🌦️', 'Regenschauer'], 81: ['🌧️', 'Regenschauer'],
+    82: ['⛈️', 'Starke Schauer'], 85: ['🌨️', 'Schneeschauer'],
+    86: ['❄️', 'Starke Schneeschauer'], 95: ['⛈️', 'Gewitter'],
+    96: ['⛈️', 'Gewitter mit Hagel'], 99: ['⛈️', 'Starkes Gewitter']
+  };
+  var r = m[code] || ['❓', 'Unbekannt'];
+  if (code === 0 && !isDay) r = ['🌙', 'Klar'];
+  return r;
+}
+
+function aqiInfo(v) {
+  if (v === null || v === undefined) return { t: '–', c: '#8b949e' };
+  if (v <= 20) return { t: 'Gut', c: '#3fb950' };
+  if (v <= 40) return { t: 'Ziemlich gut', c: '#9be15d' };
+  if (v <= 60) return { t: 'Mäßig', c: '#f2cc60' };
+  if (v <= 80) return { t: 'Schlecht', c: '#f0883e' };
+  if (v <= 100) return { t: 'Sehr schlecht', c: '#f85149' };
+  return { t: 'Extrem schlecht', c: '#a371f7' };
+}
+
+function uvInfo(v) {
+  if (v === null || v === undefined) return '–';
+  if (v < 3) return 'niedrig';
+  if (v < 6) return 'mäßig';
+  if (v < 8) return 'hoch';
+  if (v < 11) return 'sehr hoch';
+  return 'extrem';
+}
+
+function renderForecast(f) {
+  var c = f.current, h = f.hourly, d = f.daily;
+  var idx = findIdx(h.time, c.time);
+  var w = wmo(c.weather_code, c.is_day);
+
+  txt('icon', w[0]);
+  txt('temp', Math.round(c.temperature_2m) + '°');
+  txt('desc', w[1]);
+  txt('feels', 'Gefühlt ' + Math.round(c.apparent_temperature) + '°');
+  txt('minmax', 'Heute ' + Math.round(d.temperature_2m_min[0]) + '° / ' + Math.round(d.temperature_2m_max[0]) + '°');
+  txt('sun', '☀ ' + hm(d.sunrise[0]) + '   ☾ ' + hm(d.sunset[0]));
+
+  var p6 = 0;
+  for (var k = 0; k < 6 && idx + k < h.time.length; k++) {
+    p6 = Math.max(p6, h.precipitation_probability[idx + k] || 0);
+  }
+  txt('rain', (h.precipitation_probability[idx] || 0) + ' %');
+  txt('rainS', 'Max. nächste 6 h: ' + p6 + ' %');
+  txt('rainMm', 'Niederschlag: ' + Number(c.precipitation).toFixed(1) + ' mm');
+
+  txt('wind', Math.round(c.wind_speed_10m) + ' km/h');
+  txt('windS', 'Böen ' + Math.round(c.wind_gusts_10m) + ' km/h · ' + dirName(c.wind_direction_10m));
+  txt('hum', Math.round(c.relative_humidity_2m) + ' %');
+  txt('humS', 'Gefühlt-Differenz ' + Math.round(c.apparent_temperature - c.temperature_2m) + ' K');
+  txt('press', Math.round(c.pressure_msl) + ' hPa');
+  txt('cloud', Math.round(c.cloud_cover) + ' %');
+
+  var bars = '';
+  for (var j = idx; j < idx + 12 && j < h.time.length; j++) {
+    var p = h.precipitation_probability[j] || 0;
+    bars += '<div class="b"><div class="pv">' + p + '%</div>' +
+      '<div class="track"><div class="fill" style="height:' + p + '%"></div></div>' +
+      '<div class="bl">' + h.time[j].substring(11, 13) + ' h</div>' +
+      '<div class="tt">' + Math.round(h.temperature_2m[j]) + '°</div></div>';
+  }
+  $('bars').innerHTML = bars;
+
+  var rows = '';
+  for (var i = 0; i < d.time.length; i++) {
+    var wd = wmo(d.weather_code[i], true);
+    rows += '<div class="dr">' +
+      '<div class="dn">' + (i === 0 ? 'Heute' : dayName(d.time[i])) + '</div>' +
+      '<div class="di">' + wd[0] + '</div>' +
+      '<div class="dt">' + wd[1] + '</div>' +
+      '<div class="dtemp"><span class="mn">' + Math.round(d.temperature_2m_min[i]) + '°</span> / ' + Math.round(d.temperature_2m_max[i]) + '°</div>' +
+      '<div class="dp">☂ ' + (d.precipitation_probability_max[i] == null ? '–' : d.precipitation_probability_max[i]) + ' %</div>' +
+      '</div>';
+  }
+  $('daily').innerHTML = rows;
+}
+
+function renderAQ(a) {
+  var c = a.current;
+  var info = aqiInfo(c.european_aqi);
+  txt('aqi', fmtN(c.european_aqi));
+  $('aqi').style.color = info.c;
+  txt('aqiS', info.t + ' · US-AQI ' + fmtN(c.us_aqi));
+  txt('uv', c.uv_index == null ? '–' : Number(c.uv_index).toFixed(1));
+  txt('uvS', uvInfo(c.uv_index));
+  txt('pm25', fmtN(c.pm2_5) + ' µg');
+  txt('pm10', fmtN(c.pm10) + ' µg');
+  txt('o3', fmtN(c.ozone) + ' µg');
+  txt('no2', fmtN(c.nitrogen_dioxide) + ' µg');
+}
+
+function stamp() { txt('upd', 'Stand ' + hhmm()); }
+
+function showErr(msg) {
+  var e = $('err');
+  e.style.display = 'block';
+  e.textContent = msg;
+}
+
+function clearErr() {
+  $('err').style.display = 'none';
+}
+
+function loadAll() {
+  getJSON(FC_URL, function (e, f) {
+    if (e) {
+      showErr('Wetterdaten konnten nicht geladen werden (' + e.message + ').');
+    } else {
+      try { renderForecast(f); clearErr(); } catch (x) { showErr('Wetterdaten fehlerhaft: ' + x.message); }
+    }
+    stamp();
+  });
+  getJSON(AQ_URL, function (e, a) {
+    if (e) {
+      showErr('Luftqualität nicht verfügbar (' + e.message + ').');
+    } else {
+      try { renderAQ(a); } catch (x) { showErr('Luftqualität fehlerhaft: ' + x.message); }
+    }
+    stamp();
+  });
+}
+
+txt('clock', hhmm());
+setInterval(function () { txt('clock', hhmm()); }, 30000);
+loadAll();
+setInterval(loadAll, 15 * 60 * 1000);
+</script>
+</body>
+</html>
